@@ -1,0 +1,46 @@
+{
+  "file_name": "inv2_building_decimal_unlisted.pdf",
+  "folder": "dev",
+  "supplier_name": "Patna Building Materials Supplier",
+  "invoice_number": "PUR-004011",
+  "invoice_date": "2026-10-29",
+  "subtotal": 16596.5,
+  "discount": 0.0,
+  "gst": 2987.37,
+  "grand_total": 19583.87,
+  "items": [
+    {
+      "line_no": 1,
+      "product_description": "JSW Neosteel 550D TMT 12mm",
+      "quantity": 125.5,
+      "unit": "kg",
+      "invoice_rate": 67.0,
+      "expected_sku": "JSW-TMT-12MM",
+      "master_rate": 68.5,
+      "review_required": false,
+      "review_reason": null
+    },
+    {
+      "line_no": 2,
+      "product_description": "UltraTech OPC 53 Cement 50kg",
+      "quantity": 20.0,
+      "unit": "kg",
+      "invoice_rate": 405.0,
+      "expected_sku": "UT-OPC-50KG",
+      "master_rate": 410.0,
+      "review_required": false,
+      "review_reason": null
+    },
+    {
+      "line_no": 3,
+      "product_description": "GI Binding Wire Roll",
+      "quantity": 1.0,
+      "unit": "pcs",
+      "invoice_rate": 88.0,
+      "expected_sku": null,
+      "master_rate": null,
+      "review_required": true,
+      "review_reason": "Unlisted item not in Product Master"
+    }
+  ]
+}
