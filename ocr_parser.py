@@ -1,3 +1,4 @@
+import re
 from typing import Iterable, Any, List
 
 # Date and time layout
@@ -60,3 +61,40 @@ class OCRLine:
     def __init__(self, text, confidence = 1.0):
         self.text = text
         self.confidence = confidence
+
+# Accepted lines for normalization
+'''
+List of :
+1. Strings
+2. Tuples, List : (text, confidence) or (location, text, confidence)
+3. Dictionary {"text" : ..., "confidence" : ...}
+'''
+def normalize_ocr_lines(raw_lines : Iterable[Any], default_confidence : float = 0.9) -> List[OCRLine]:
+    normalized: List[OCRLine] = []
+
+    for line in raw_lines:
+        if isinstance(line, OCRLine):
+            txt = re.sub(r"\s+", " ", line.text).strip()
+            if txt:
+                normalized.append(OCRLine(txt, float(line.confidence)))
+        elif isinstance(line, str):
+            txt = re.sub(r"\s+", " ", line.text).strip()
+            if txt:
+                normalized.append(OCRLine(txt, default_confidence))
+        elif isinstance(line, dict):
+            txt = re.sub(r"\s+", " ", str(line.get("text", ""))).strip()
+            conf = float(line.get("confidence", default_confidence))
+            if txt:
+                normalized.append(OCRLine(txt, conf))
+        elif isinstance(line, (tuple, list)):
+            if len(line) == 2 and isinstance(line[0], str):
+                txt = re.sub(r"\s+", " ", line[0]).strip()
+                conf = float(line[1]) if line[1] is not None else default_confidence
+                if txt :
+                    normalized.append(OCRLine(txt, conf))
+            elif len(line) == 3 and isinstance(line[1], str):
+                txt = re.sub(r"\s+", " ", line[1]).strip()
+                conf = float(line[2]) if line[2] is not None else default_confidence
+                if txt:
+                    normalized.append(OCRLine(txt, conf))
+    return normalized
