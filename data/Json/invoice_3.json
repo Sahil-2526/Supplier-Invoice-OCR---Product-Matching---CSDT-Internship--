@@ -1,0 +1,46 @@
+{
+  "file_name": "inv3_dev_hardware_plumbing.pdf",
+  "split": "dev",
+  "supplier_name": "XYZ Traders",
+  "invoice_number": "PUR-004013",
+  "invoice_date": "2026-12-03",
+  "subtotal": 2070.0,
+  "discount": 70.0,
+  "gst": 360.0,
+  "grand_total": 2360.0,
+  "items": [
+    {
+      "line_no": 1,
+      "product_description": "Drywall Gypsum Screws 35mm Box",
+      "quantity": 2.0,
+      "unit": "pcs",
+      "invoice_rate": 335.0,
+      "expected_sku": "BOS-SCR-500",
+      "master_rate": 340.0,
+      "review_required": false,
+      "review_reason": null
+    },
+    {
+      "line_no": 2,
+      "product_description": "CPVC SDR-11 Pipe 1 Inch (3m)",
+      "quantity": 2.0,
+      "unit": "pcs",
+      "invoice_rate": 475.0,
+      "expected_sku": "AST-PVC-1IN",
+      "master_rate": 480.0,
+      "review_required": false,
+      "review_reason": null
+    },
+    {
+      "line_no": 3,
+      "product_description": "CPVC Elbow 90 Deg 1 Inch",
+      "quantity": 10.0,
+      "unit": "pcs",
+      "invoice_rate": 45.0,
+      "expected_sku": "AST-ELB-1IN",
+      "master_rate": 45.0,
+      "review_required": false,
+      "review_reason": null
+    }
+  ]
+}

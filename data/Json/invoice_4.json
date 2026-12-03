@@ -1,0 +1,46 @@
+{
+  "file_name": "inv4_photo_paint_waterproofing.jpg",
+  "split": "photos",
+  "supplier_name": "Shree Balaji Paint Distributors",
+  "invoice_number": "PUR-004014",
+  "invoice_date": "2026-12-04",
+  "subtotal": 12830.0,
+  "discount": 330.0,
+  "gst": 2250.0,
+  "grand_total": 14750.0,
+  "items": [
+    {
+      "line_no": 1,
+      "product_description": "WeatherCoat All Guard 1L",
+      "quantity": 3.0,
+      "unit": "L",
+      "invoice_rate": 550.0,
+      "expected_sku": "BG-WTH-1L",
+      "master_rate": 560.0,
+      "review_required": false,
+      "review_reason": null
+    },
+    {
+      "line_no": 2,
+      "product_description": "WeatherCoat All Guard 20L",
+      "quantity": 1.0,
+      "unit": "L",
+      "invoice_rate": 9620.0,
+      "expected_sku": "BG-WTH-20L",
+      "master_rate": 9650.0,
+      "review_required": false,
+      "review_reason": null
+    },
+    {
+      "line_no": 3,
+      "product_description": "Dr. Fixit Pidiproof LW+ 5L",
+      "quantity": 2.0,
+      "unit": "L",
+      "invoice_rate": 780.0,
+      "expected_sku": "PID-FIX-5L",
+      "master_rate": 780.0,
+      "review_required": false,
+      "review_reason": null
+    }
+  ]
+}

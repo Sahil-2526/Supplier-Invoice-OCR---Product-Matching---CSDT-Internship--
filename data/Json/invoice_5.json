@@ -1,0 +1,57 @@
+{
+  "file_name": "inv5_photo_cement_hardware_ambiguous.jpg",
+  "split": "photos",
+  "supplier_name": "Patna Building Materials Supplier",
+  "invoice_number": "PUR-004015",
+  "invoice_date": "2026-11-30",
+  "subtotal": 4560.0,
+  "discount": 60.0,
+  "gst": 810.0,
+  "grand_total": 5310.0,
+  "items": [
+    {
+      "line_no": 1,
+      "product_description": "PPC Weather Plus Cement 50kg",
+      "quantity": 5.0,
+      "unit": "kg",
+      "invoice_rate": 395.0,
+      "expected_sku": "UT-PPC-50KG",
+      "master_rate": 395.0,
+      "review_required": false,
+      "review_reason": null
+    },
+    {
+      "line_no": 2,
+      "product_description": "Suraksha Power Cement 50kg",
+      "quantity": 5.0,
+      "unit": "kg",
+      "invoice_rate": 390.0,
+      "expected_sku": "ACC-SUR-50KG",
+      "master_rate": 390.0,
+      "review_required": false,
+      "review_reason": null
+    },
+    {
+      "line_no": 3,
+      "product_description": "Masonry Hammer Drill Bit 6mm",
+      "quantity": 3.0,
+      "unit": "pcs",
+      "invoice_rate": 140.0,
+      "expected_sku": "BOS-DRL-6MM",
+      "master_rate": 145.0,
+      "review_required": false,
+      "review_reason": null
+    },
+    {
+      "line_no": 4,
+      "product_description": "Exterior Primer Tin",
+      "quantity": 1.0,
+      "unit": "L",
+      "invoice_rate": 215.0,
+      "expected_sku": null,
+      "master_rate": null,
+      "review_required": true,
+      "review_reason": "Ambiguous brand and pack size"
+    }
+  ]
+}
