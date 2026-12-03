@@ -1,6 +1,5 @@
 {
-  "file_name": "inv6_holdout_week4_only.pdf",
-  "split": "holdout",
+  "file_name": "invoice_6.pdf",
   "supplier_name": "Magadh Paint & Hardware Depot",
   "invoice_number": "PUR-004016",
   "invoice_date": "2026-12-01",
@@ -8,6 +7,8 @@
   "discount": 160.0,
   "gst": 2106.0,
   "grand_total": 13806.0,
+  "review_required": false,
+  "review_reason": [],
   "items": [
     {
       "line_no": 1,
@@ -15,10 +16,8 @@
       "quantity": 5.0,
       "unit": "pcs",
       "invoice_rate": 1620.0,
-      "expected_sku": "TAT-TMT-16MM",
-      "master_rate": 1620.0,
-      "review_required": false,
-      "review_reason": null
+      "sku": "TAT-TMT-16MM",
+      "master_rate": 1620.0
     },
     {
       "line_no": 2,
@@ -26,10 +25,8 @@
       "quantity": 4.0,
       "unit": "L",
       "invoice_rate": 940.0,
-      "expected_sku": "NR-PRM-4L",
-      "master_rate": 940.0,
-      "review_required": false,
-      "review_reason": null
+      "sku": "NR-PRM-4L",
+      "master_rate": 940.0
     }
   ]
 }

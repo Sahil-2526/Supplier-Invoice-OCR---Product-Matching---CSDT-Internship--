@@ -1,6 +1,5 @@
 {
   "file_name": "invoice_1.pdf",
-  "folder": "data/invoices",
   "supplier_name": "Shree Balaji Paint Distributors",
   "invoice_number": "PUR-004012",
   "invoice_date": "2026-12-02",
@@ -8,6 +7,11 @@
   "discount": 220.0,
   "gst": 2124.0,
   "grand_total": 13924.0,
+  "review_required": true,
+  "review_reason": [
+    [0, ["invoice_rate"]],
+    [1, ["invoice_rate"]]
+  ],
   "items": [
     {
       "line_no": 1,
@@ -15,10 +19,8 @@
       "quantity": 2.0,
       "unit": "L",
       "invoice_rate": 610.0,
-      "expected_sku": "AP-ULT-1L",
-      "master_rate": 620.0,
-      "review_required": false,
-      "review_reason": null
+      "sku": "AP-ULT-1L",
+      "master_rate": 620.0
     },
     {
       "line_no": 2,
@@ -26,10 +28,8 @@
       "quantity": 2.0,
       "unit": "L",
       "invoice_rate": 5400.0,
-      "expected_sku": "AP-ULT-10L",
-      "master_rate": 5450.0,
-      "review_required": false,
-      "review_reason": null
+      "sku": "AP-ULT-10L",
+      "master_rate": 5450.0
     }
   ]
 }

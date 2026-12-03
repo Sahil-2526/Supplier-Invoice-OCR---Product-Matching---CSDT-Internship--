@@ -1,6 +1,5 @@
 {
-  "file_name": "inv5_photo_cement_hardware_ambiguous.jpg",
-  "split": "photos",
+  "file_name": "invoice_5.pdf",
   "supplier_name": "Patna Building Materials Supplier",
   "invoice_number": "PUR-004015",
   "invoice_date": "2026-11-30",
@@ -8,6 +7,11 @@
   "discount": 60.0,
   "gst": 810.0,
   "grand_total": 5310.0,
+  "review_required": true,
+  "review_reason": [
+    [2, ["invoice_rate"]],
+    [3, ["product_description", "sku", "invoice_rate"]]
+  ],
   "items": [
     {
       "line_no": 1,
@@ -15,10 +19,8 @@
       "quantity": 5.0,
       "unit": "kg",
       "invoice_rate": 395.0,
-      "expected_sku": "UT-PPC-50KG",
-      "master_rate": 395.0,
-      "review_required": false,
-      "review_reason": null
+      "sku": "UT-PPC-50KG",
+      "master_rate": 395.0
     },
     {
       "line_no": 2,
@@ -26,10 +28,8 @@
       "quantity": 5.0,
       "unit": "kg",
       "invoice_rate": 390.0,
-      "expected_sku": "ACC-SUR-50KG",
-      "master_rate": 390.0,
-      "review_required": false,
-      "review_reason": null
+      "sku": "ACC-SUR-50KG",
+      "master_rate": 390.0
     },
     {
       "line_no": 3,
@@ -37,10 +37,8 @@
       "quantity": 3.0,
       "unit": "pcs",
       "invoice_rate": 140.0,
-      "expected_sku": "BOS-DRL-6MM",
-      "master_rate": 145.0,
-      "review_required": false,
-      "review_reason": null
+      "sku": "BOS-DRL-6MM",
+      "master_rate": 145.0
     },
     {
       "line_no": 4,
@@ -48,10 +46,8 @@
       "quantity": 1.0,
       "unit": "L",
       "invoice_rate": 215.0,
-      "expected_sku": null,
-      "master_rate": null,
-      "review_required": true,
-      "review_reason": "Ambiguous brand and pack size"
+      "sku": null,
+      "master_rate": null
     }
   ]
 }
