@@ -1,5 +1,6 @@
 import re
 from typing import Iterable, Any, List, Optional, Tuple
+import datetime
 
 # Date and time layout
 DATE_FORMATS = [
@@ -121,7 +122,32 @@ def extract_invoice_number(lines : List[OCRLine]) -> Tuple[Optional[str], Option
         re.IGNORECASE
     )
     for line in lines:
-        num = pattern.search(line.text)
-        if num:
-            return num.group(1).strip(), line.confidence
+        inv = pattern.search(line.text)
+        if inv:
+            return inv.group(1).strip(), line.confidence
+    return None, None
+
+def extract_invoice_date(lines: List[OCRLine]) -> Tuple[Optional[str], Optional[float]]:
+    date_pattern = re.compile(
+        r"\b(?:invoice\s*date|purchase\s*date|bill\s*date|date|dated)?\s*[:#-]?\s*"
+        r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}|\d{4}-\d{2}-\d{2})",
+        re.IGNORECASE,
+    )
+    for line in lines:
+        has_date_label = bool(re.search(r"\b(?:date|dated)\b", line.text, re.IGNORECASE))
+        m = date_pattern.search(line.text)
+        if not m:
+            continue
+        if not has_date_label and not re.search(
+            r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}|\d{4}-\d{2}-\d{2})"
+            , m.group(1)):
+            continue
+        raw_dt = re.sub(r"\s+", " ", m.group(1).strip())
+        for fmt in DATE_FORMATS:
+            try:
+                parsed = datetime.strptime(raw_dt, fmt).strftime("%Y-%m-%d")
+                return parsed, line.confidence
+            except ValueError:
+                continue
+        return raw_dt, line.confidence
     return None, None
