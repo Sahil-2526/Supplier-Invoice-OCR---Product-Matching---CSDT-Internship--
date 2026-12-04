@@ -103,3 +103,14 @@ def parse_number(text: str) -> Optional[float]:
     cleaned_txt = re.sub(r"(?:inr|rs\.?|₹|,)", "", text, flag = re.IGNORECASE).strip()
     num = re.search(r"-?\d+(\.\d+)?", cleaned_txt)
     return float(num.group(0)) if num else None
+
+def extract_supplier_name(lines: List[OCRLine]) -> Tuple[Optional[str], Optional[float]]:
+    for line in lines:
+        lower = line.text.lower().strip()
+        if not lower or any(lower.startswith(p) for p in HEADER_SKIP_PREFIXES):
+            continue 
+        if re.fullmatch(r"[\d\s./:-]+", lower):
+            continue
+        if re.search(r"[A-Za-z]{3,}", line.text):
+            return line.text.strip(), line.confidence
+    return None, None
