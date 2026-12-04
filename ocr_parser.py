@@ -1,5 +1,5 @@
 import re
-from typing import Iterable, Any, List
+from typing import Iterable, Any, List, Optional, Tuple
 
 # Date and time layout
 DATE_FORMATS = [
@@ -98,3 +98,8 @@ def normalize_ocr_lines(raw_lines : Iterable[Any], default_confidence : float = 
                 if txt:
                     normalized.append(OCRLine(txt, conf))
     return normalized
+
+def parse_number(text: str) -> Optional[float]:
+    cleaned_txt = re.sub(r"(?:inr|rs\.?|₹|,)", "", text, flag = re.IGNORECASE).strip()
+    num = re.search(r"-?\d+(\.\d+)?", cleaned_txt)
+    return float(num.group(0)) if num else None
