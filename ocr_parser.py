@@ -101,7 +101,7 @@ def normalize_ocr_lines(raw_lines : Iterable[Any], default_confidence : float = 
 
 def parse_number(text: str) -> Optional[float]:
     cleaned_txt = re.sub(r"(?:inr|rs\.?|₹|,)", "", text, flag = re.IGNORECASE).strip()
-    num = re.search(r"-?\d+(\.\d+)?", cleaned_txt)
+    num = re.search(r"-?\d+(?:\.\d+)?", cleaned_txt)
     return float(num.group(0)) if num else None
 
 def extract_supplier_name(lines: List[OCRLine]) -> Tuple[Optional[str], Optional[float]]:
@@ -113,4 +113,15 @@ def extract_supplier_name(lines: List[OCRLine]) -> Tuple[Optional[str], Optional
             continue
         if re.search(r"[A-Za-z]{3,}", line.text):
             return line.text.strip(), line.confidence
+    return None, None
+
+def extract_invoice_number(lines : List[OCRLine]) -> Tuple[Optional[str], Optional[float]]:
+    pattern = re.compile(
+        r"\b(?:invoice\s*(?:no|num|number|#)|inv\s*(?:no|#)|bill\s*no|ref\s*no)\s*[:#-]?\s*([A-Z0-9][A-Z0-9/-]{2,})",
+        re.IGNORECASE
+    )
+    for line in lines:
+        num = pattern.search(line.text)
+        if num:
+            return num.group(1).strip(), line.confidence
     return None, None
