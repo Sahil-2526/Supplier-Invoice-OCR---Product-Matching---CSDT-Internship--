@@ -309,3 +309,87 @@ def load_master_lookup(csv_path: str) -> Dict[str, Dict[str, Any]]:
             }
     return lookup
 
+
+def parse_ocr_to_json(
+    file_name: str,
+    raw_lines: Iterable[Any],
+    master_lookup: Optional[Dict[str, Dict[str, Any]]] = None,
+    confidence_threshold: float = 0.8,
+) -> Dict[str, Any]:
+    lines = normalize_ocr_lines(raw_lines)
+    master_lookup = {k.strip().lower(): v for k, v in (master_lookup or {}).items()}
+
+    supplier_name, supplier_conf = extract_supplier_name(lines)
+    invoice_number, inv_num_conf = extract_invoice_number(lines)
+    invoice_date, inv_date_conf = extract_invoice_date(lines)
+    totals = extract_totals(lines)
+
+    header_fields = {
+        "supplier_name": (supplier_name, supplier_conf),
+        "invoice_number": (invoice_number, inv_num_conf),
+        "invoice_date": (invoice_date, inv_date_conf),
+        "subtotal": totals["subtotal"],
+        "discount": totals["discount"],
+        "gst": totals["gst"],
+        "grand_total": totals["grand_total"],
+    }
+
+    review_reason: List[List[Any]] = []
+    bad_header: List[str] = []
+    for field, (val, conf) in header_fields.items():
+        if val is None or conf is None or conf < confidence_threshold:
+            bad_header.append(field)
+    if bad_header:
+        review_reason.append([-1, bad_header])
+
+    parsed_items: List[Dict[str, Any]] = []
+    for line in lines:
+        item = parse_item_line(line, line_no=len(parsed_items) + 1)
+        if item is None:
+            continue
+
+        matched = master_lookup.get(item["product_description"].strip().lower(), {})
+        sku = matched.get("sku")
+        master_rate = matched.get("master_rate")
+        item["sku"] = sku
+        item["master_rate"] = master_rate
+
+        confs = item.pop("_confidences")
+        bad_item_fields: List[str] = []
+
+        for f_name in ("product_description", "quantity", "unit", "invoice_rate"):
+            f_conf = confs.get(f_name)
+            if item.get(f_name) is None or f_conf is None or f_conf < confidence_threshold:
+                bad_item_fields.append(f_name)
+
+        if sku is None and "sku" not in bad_item_fields:
+            bad_item_fields.append("sku")
+
+        inv_rate = item["invoice_rate"]
+        rate_mismatch = (
+            master_rate is None
+            or inv_rate is None
+            or abs(float(master_rate) - float(inv_rate)) > 1e-6
+        )
+        if rate_mismatch and "invoice_rate" not in bad_item_fields:
+            bad_item_fields.append("invoice_rate")
+
+        if bad_item_fields:
+            review_reason.append([len(parsed_items), bad_item_fields])
+
+        parsed_items.append(item)
+
+    return {
+        "file_name": file_name,
+        "supplier_name": supplier_name,
+        "invoice_number": invoice_number,
+        "invoice_date": invoice_date,
+        "subtotal": totals["subtotal"][0],
+        "discount": totals["discount"][0],
+        "gst": totals["gst"][0],
+        "grand_total": totals["grand_total"][0],
+        "review_required": len(review_reason) > 0,
+        "review_reason": review_reason,
+        "items": parsed_items,
+    }
+
