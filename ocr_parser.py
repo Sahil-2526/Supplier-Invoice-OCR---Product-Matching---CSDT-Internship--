@@ -1,18 +1,23 @@
+import csv
+import json
+import os
 import re
-from typing import Iterable, Any, List, Optional, Tuple, Dict
 from datetime import datetime
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-# Date and time layout
+import easyocr
+from ocr import extract_lines_from_file
+
+
 DATE_FORMATS = [
-    "%d %b %Y",     
-    "%d %B %Y",     
-    "%d-%m-%Y",     
-    "%d/%m/%Y",     
-    "%Y-%m-%d",     
-    "%d.%m.%Y",     
+    "%d %b %Y",
+    "%d %B %Y",
+    "%d-%m-%Y",
+    "%d/%m/%Y",
+    "%Y-%m-%d",
+    "%d.%m.%Y",
 ]
 
-# Layout for total amount
 TOTAL_KEYWORDS = (
     "subtotal",
     "sub total",
@@ -23,32 +28,45 @@ TOTAL_KEYWORDS = (
     "cgst",
     "sgst",
     "igst",
+    "vat",
+    "v.a.t",
+    "service charge",
     "grand total",
     "total amount",
     "net total",
+    "net to pay",
     "total payable",
     "total",
 )
 
-# Layout for skipping metadata
 HEADER_SKIP_PREFIXES = (
     "invoice",
     "inv ",
     "bill no",
+    "bill to",
+    "from:",
+    "no:",
     "date",
     "dated",
     "gstin",
+    "tin ",
     "phone",
+    "tel",
     "mob",
     "address",
+    "table",
+    "cashier",
     "item",
+    "dish",
     "sl.",
     "s.no",
     "description",
     "qty",
     "quantity",
     "rate",
+    "price",
     "amount",
+    "amnt",
     "subtotal",
     "sub total",
     "discount",
@@ -57,20 +75,36 @@ HEADER_SKIP_PREFIXES = (
     "total",
 )
 
-# One OCR Line and its confidence 
+UNIT_MAP = {
+    "l": "L",
+    "ltr": "L",
+    "ml": "ml",
+    "kg": "kg",
+    "g": "g",
+    "gm": "g",
+    "pcs": "pcs",
+    "pc": "pcs",
+    "nos": "pcs",
+    "no": "pcs",
+    "box": "box",
+    "bag": "bag",
+    "roll": "roll",
+    "set": "set",
+    "mtr": "mtr",
+    "m": "m",
+}
+
+
 class OCRLine:
-    def __init__(self, text, confidence = 1.0):
+    def __init__(self, text: str, confidence: float = 1.0):
         self.text = text
         self.confidence = confidence
 
-# Accepted lines for normalization
-'''
-List of :
-1. Strings
-2. Tuples, List : (text, confidence) or (location, text, confidence)
-3. Dictionary {"text" : ..., "confidence" : ...}
-'''
-def normalize_ocr_lines(raw_lines : Iterable[Any], default_confidence : float = 0.9) -> List[OCRLine]:
+
+def normalize_ocr_lines(
+    raw_lines: Iterable[Any],
+    default_confidence: float = 0.9,
+) -> List[OCRLine]:
     normalized: List[OCRLine] = []
 
     for line in raw_lines:
@@ -79,7 +113,7 @@ def normalize_ocr_lines(raw_lines : Iterable[Any], default_confidence : float = 
             if txt:
                 normalized.append(OCRLine(txt, float(line.confidence)))
         elif isinstance(line, str):
-            txt = re.sub(r"\s+", " ", line.text).strip()
+            txt = re.sub(r"\s+", " ", line).strip()
             if txt:
                 normalized.append(OCRLine(txt, default_confidence))
         elif isinstance(line, dict):
@@ -91,41 +125,46 @@ def normalize_ocr_lines(raw_lines : Iterable[Any], default_confidence : float = 
             if len(line) == 2 and isinstance(line[0], str):
                 txt = re.sub(r"\s+", " ", line[0]).strip()
                 conf = float(line[1]) if line[1] is not None else default_confidence
-                if txt :
+                if txt:
                     normalized.append(OCRLine(txt, conf))
-            elif len(line) == 3 and isinstance(line[1], str):
+            elif len(line) >= 3 and isinstance(line[1], str):
                 txt = re.sub(r"\s+", " ", line[1]).strip()
                 conf = float(line[2]) if line[2] is not None else default_confidence
                 if txt:
                     normalized.append(OCRLine(txt, conf))
     return normalized
 
+
 def parse_number(text: str) -> Optional[float]:
-    cleaned_txt = re.sub(r"(?:inr|rs\.?|₹|,)", "", text, re.IGNORECASE).strip()
-    num = re.search(r"-?\d+(?:\.\d+)?", cleaned_txt)
-    return float(num.group(0)) if num else None
+    cleaned_txt = re.sub(r"(?:inr|rs\.?|₹|\$|,)", "", text, flags=re.IGNORECASE).strip()
+    nums = re.findall(r"-?\d+(?:\.\d+)?", cleaned_txt)
+    return float(nums[-1]) if nums else None
+
 
 def extract_supplier_name(lines: List[OCRLine]) -> Tuple[Optional[str], Optional[float]]:
-    for line in lines:
-        lower = line.text.lower().strip()
+    for line in lines[:6]:
+        cleaned = re.sub(r"\b(?:tax\s+)?invoice\b.*$", "", line.text, flags=re.IGNORECASE).strip(" -|:")
+        lower = cleaned.lower()
         if not lower or any(lower.startswith(p) for p in HEADER_SKIP_PREFIXES):
-            continue 
+            continue
         if re.fullmatch(r"[\d\s./:-]+", lower):
             continue
-        if re.search(r"[A-Za-z]{3,}", line.text):
-            return line.text.strip(), line.confidence
+        if re.search(r"[A-Za-z]{3,}", cleaned):
+            return cleaned, line.confidence
     return None, None
 
-def extract_invoice_number(lines : List[OCRLine]) -> Tuple[Optional[str], Optional[float]]:
+
+def extract_invoice_number(lines: List[OCRLine]) -> Tuple[Optional[str], Optional[float]]:
     pattern = re.compile(
-        r"\b(?:invoice\s*(?:no|num|number|#)|inv\s*(?:no|#)|bill\s*no|ref\s*no)\s*[:#-]?\s*([A-Z0-9][A-Z0-9/-]{2,})",
-        re.IGNORECASE
+        r"\b(?:invoice\s*(?:no|num|number|#)|inv\s*(?:no|#)|bill\s*no|ref\s*no|no)\s*[:#-]?\s*([A-Z0-9][A-Z0-9/-]{2,})",
+        re.IGNORECASE,
     )
     for line in lines:
         inv = pattern.search(line.text)
         if inv:
             return inv.group(1).strip(), line.confidence
     return None, None
+
 
 def extract_invoice_date(lines: List[OCRLine]) -> Tuple[Optional[str], Optional[float]]:
     date_pattern = re.compile(
@@ -138,9 +177,7 @@ def extract_invoice_date(lines: List[OCRLine]) -> Tuple[Optional[str], Optional[
         m = date_pattern.search(line.text)
         if not m:
             continue
-        if not has_date_label and not re.search(
-            r"(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4}|\d{4}-\d{2}-\d{2})"
-            , m.group(1)):
+        if not has_date_label and not re.search(r"\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}", m.group(1)):
             continue
         raw_dt = re.sub(r"\s+", " ", m.group(1).strip())
         for fmt in DATE_FORMATS:
@@ -152,6 +189,7 @@ def extract_invoice_date(lines: List[OCRLine]) -> Tuple[Optional[str], Optional[
         return raw_dt, line.confidence
     return None, None
 
+
 def extract_totals(lines: List[OCRLine]) -> Dict[str, Tuple[Optional[float], Optional[float]]]:
     results: Dict[str, Tuple[Optional[float], Optional[float]]] = {
         "subtotal": (None, None),
@@ -162,6 +200,9 @@ def extract_totals(lines: List[OCRLine]) -> Dict[str, Tuple[Optional[float], Opt
 
     for line in lines:
         low = line.text.lower().strip()
+        if "gstin" in low:
+            continue
+
         val = parse_number(line.text)
         if val is None:
             continue
@@ -170,26 +211,83 @@ def extract_totals(lines: List[OCRLine]) -> Dict[str, Tuple[Optional[float], Opt
             results["subtotal"] = (val, line.confidence)
         elif "discount" in low or re.search(r"\bdisc\b", low):
             results["discount"] = (abs(val), line.confidence)
-        elif "gst" in low or "cgst" in low or "sgst" in low or "igst" in low:
-            # gst or cgst+sgst
+        elif re.search(r"\b(?:gst|cgst|sgst|igst)\b", low):
             prev_val, prev_conf = results["gst"]
             if prev_val is not None and ("cgst" in low or "sgst" in low):
                 min_conf = min(prev_conf or 1.0, line.confidence)
                 results["gst"] = (round(prev_val + val, 2), min_conf)
             else:
                 results["gst"] = (val, line.confidence)
-        elif "grand total" in low or "total payable" in low or "net total" in low:
+        elif "grand total" in low or "total payable" in low or "net total" in low or "net to pay" in low:
             results["grand_total"] = (val, line.confidence)
-        elif re.search(r"\btotal\b", low):
+        elif re.search(r"\btotal\b", low) and "subtotal" not in low:
             if results["grand_total"][0] is None:
                 results["grand_total"] = (val, line.confidence)
 
     return results
 
+
 def is_summary_or_header_line(text: str) -> bool:
     low = text.lower().strip()
     if any(kw in low for kw in TOTAL_KEYWORDS):
         return True
-    if any(low.startswith(p) for p in ("invoice", "inv ", "bill no", "date", "dated", "gstin", "s.no", "sl.", "description")):
+    if any(low.startswith(p) for p in HEADER_SKIP_PREFIXES):
         return True
     return False
+
+
+def parse_item_line(line: OCRLine, line_no: int) -> Optional[Dict[str, Any]]:
+    if is_summary_or_header_line(line.text):
+        return None
+
+    cleaned = re.sub(r"(?:inr|rs\.?|₹|\$)", " ", line.text, flags=re.IGNORECASE)
+    cleaned = re.sub(r"[*#|]", " ", cleaned)
+    tokens = cleaned.split()
+    if len(tokens) < 3:
+        return None
+
+    nums: List[float] = []
+    unit: Optional[str] = None
+    idx = len(tokens) - 1
+
+    while idx >= 0:
+        tok = tokens[idx].replace(",", "")
+        if re.fullmatch(r"\d+(?:\.\d+)?", tok):
+            nums.insert(0, float(tok))
+            idx -= 1
+        elif tok.lower() in UNIT_MAP and unit is None:
+            unit = UNIT_MAP[tok.lower()]
+            idx -= 1
+        else:
+            break
+
+    if len(nums) < 2:
+        return None
+
+    desc_tokens = tokens[: idx + 1]
+    desc = " ".join(desc_tokens).strip(" .-")
+    desc = re.sub(r"^\d+[\).\s-]+", "", desc).strip()
+    if len(desc) < 2 or not re.search(r"[A-Za-z]{2,}", desc):
+        return None
+
+    if len(nums) >= 3:
+        qty, rate = nums[-3], nums[-2]
+    else:
+        qty, rate = nums[-2], nums[-1]
+
+    return {
+        "line_no": line_no,
+        "product_description": desc,
+        "quantity": qty,
+        "unit": unit,
+        "invoice_rate": rate,
+        "sku": None,
+        "master_rate": None,
+        "_confidences": {
+            "product_description": line.confidence,
+            "quantity": line.confidence,
+            "unit": line.confidence if unit is not None else 1.0,
+            "invoice_rate": line.confidence,
+        },
+    }
+
