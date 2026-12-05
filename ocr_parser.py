@@ -396,7 +396,7 @@ def parse_ocr_to_json(
 def extract_invoice_json(
     file_path: str,
     reader: Optional[easyocr.Reader] = None,
-    master_csv_path: str = "product_master.csv",
+    master_csv_path: str = "data/product_master.csv",
 ) -> Dict[str, Any]:
     row_lines = extract_lines_from_file(file_path, reader=reader)
     master_lookup = load_master_lookup(master_csv_path)
@@ -409,6 +409,6 @@ def extract_invoice_json(
 
 
 if __name__ == "__main__":
-    invoice_path = "data/invoices/photos/bill.png"
+    invoice_path = "data/invoices/photos/invoice_4.jpeg"
     result_json = extract_invoice_json(invoice_path)
     print(json.dumps(result_json, indent=2))

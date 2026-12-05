@@ -1,31 +1,80 @@
+import io
+import cv2
 import easyocr
 import fitz
 import numpy as np
 from PIL import Image
-import io
 
-# Initializing OCR reader
-reader = easyocr.Reader(['en'])
 
-# Path
-pdf_path = "data/invoices/photos/invoice_4.jpeg"
+def merge_ocr_boxes_to_lines(results, y_tol_ratio: float = 0.6):
+    boxes = []
+    for bbox, text, conf in results:
+        text = str(text).strip()
+        if not text:
+            continue
+        xs = [p[0] for p in bbox]
+        ys = [p[1] for p in bbox]
+        boxes.append({
+            "text": text,
+            "conf": float(conf),
+            "cx": sum(xs) / len(xs),
+            "cy": sum(ys) / len(ys),
+            "h": max(max(ys) - min(ys), 10.0),
+        })
 
-# Opening Invoice and select 1st page 
-doc = fitz.open(pdf_path) 
-page = doc[0] 
+    boxes.sort(key=lambda b: b["cy"])
 
-# Convert page to image ( page --> pixel data --> png formatted bytes --> file-like object )
-pix = page.get_pixmap(dpi=200) 
-img = Image.open(io.BytesIO(pix.tobytes("png"))) 
-img_array = np.array(img) 
+    rows = []
+    for box in boxes:
+        placed = False
+        for row in rows:
+            row_cy = sum(b["cy"] for b in row) / len(row)
+            tol = max(box["h"], row[0]["h"]) * y_tol_ratio
+            if abs(box["cy"] - row_cy) <= tol:
+                row.append(box)
+                placed = True
+                break
+        if not placed:
+            rows.append([box])
 
-# List of list file data [[location, text, confidence]]
-results = reader.readtext(img_array)
+    merged_lines = []
+    for row in rows:
+        row.sort(key=lambda b: b["cx"])
+        line_text = " ".join(b["text"] for b in row)
+        line_conf = min(b["conf"] for b in row)
+        merged_lines.append((line_text, line_conf))
 
-for result in results:
-    text = result[1]
-    confidence = result[2]
+    return merged_lines
 
-    print(f"Text: {text} | Confidence: {confidence:.2f}")
 
-doc.close()
+def extract_lines_from_file(file_path: str, reader=None):
+    if reader is None:
+        reader = easyocr.Reader(["en"])
+
+    if file_path.lower().endswith(".pdf"):
+        doc = fitz.open(file_path)
+        pix = doc[0].get_pixmap(dpi=300)
+        img = Image.open(io.BytesIO(pix.tobytes("png"))).convert("RGB")
+        doc.close()
+    else:
+        img = Image.open(file_path).convert("RGB")
+
+    img_array = np.array(img)
+
+    results = reader.readtext(
+        img_array,
+        mag_ratio=1.5,
+        contrast_ths=0.05,
+        adjust_contrast=0.7,
+        low_text=0.3,
+    )
+
+    return merge_ocr_boxes_to_lines(results)
+
+
+if __name__ == "__main__":
+    reader = easyocr.Reader(["en"])
+    lines = extract_lines_from_file("data/invoices/photos/invoice_4.jpeg", reader)
+
+    for text, conf in lines:
+        print(f"Text: {text} | Confidence: {conf:.2f}")
