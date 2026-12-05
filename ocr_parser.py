@@ -393,3 +393,22 @@ def parse_ocr_to_json(
         "items": parsed_items,
     }
 
+def extract_invoice_json(
+    file_path: str,
+    reader: Optional[easyocr.Reader] = None,
+    master_csv_path: str = "product_master.csv",
+) -> Dict[str, Any]:
+    row_lines = extract_lines_from_file(file_path, reader=reader)
+    master_lookup = load_master_lookup(master_csv_path)
+
+    return parse_ocr_to_json(
+        file_name=os.path.basename(file_path),
+        raw_lines=row_lines,
+        master_lookup=master_lookup,
+    )
+
+
+if __name__ == "__main__":
+    invoice_path = "data/invoices/photos/bill.png"
+    result_json = extract_invoice_json(invoice_path)
+    print(json.dumps(result_json, indent=2))
