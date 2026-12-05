@@ -291,3 +291,21 @@ def parse_item_line(line: OCRLine, line_no: int) -> Optional[Dict[str, Any]]:
         },
     }
 
+
+def load_master_lookup(csv_path: str) -> Dict[str, Dict[str, Any]]:
+    lookup: Dict[str, Dict[str, Any]] = {}
+    if not csv_path or not os.path.exists(csv_path):
+        return lookup
+    with open(csv_path, mode="r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            name = (row.get("name") or "").strip().lower()
+            if not name:
+                continue
+            rate_raw = row.get("master_rate")
+            lookup[name] = {
+                "sku": (row.get("sku") or "").strip() or None,
+                "master_rate": float(rate_raw) if rate_raw not in (None, "") else None,
+            }
+    return lookup
+
