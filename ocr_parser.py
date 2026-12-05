@@ -185,3 +185,11 @@ def extract_totals(lines: List[OCRLine]) -> Dict[str, Tuple[Optional[float], Opt
                 results["grand_total"] = (val, line.confidence)
 
     return results
+
+def is_summary_or_header_line(text: str) -> bool:
+    low = text.lower().strip()
+    if any(kw in low for kw in TOTAL_KEYWORDS):
+        return True
+    if any(low.startswith(p) for p in ("invoice", "inv ", "bill no", "date", "dated", "gstin", "s.no", "sl.", "description")):
+        return True
+    return False
