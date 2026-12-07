@@ -372,7 +372,6 @@ def parse_ocr_to_json(
                 if f_name not in NON_REVIEW_REASON_FIELDS and f_name not in bad_item_fields:
                     bad_item_fields.append(f_name)
 
-        # If unit, sku, or master_rate is missing/null, flag product_description as wrong
         if item.get("unit") is None or sku is None or master_rate is None:
             if "product_description" not in bad_item_fields:
                 bad_item_fields.append("product_description")
@@ -463,23 +462,70 @@ def _sync_item_from_master(
         item["unit"] = matched["unit"]
 
 
+def _recheck_header_fields(
+    invoice_data: Dict[str, Any],
+    fields: List[str],
+) -> List[str]:
+    remaining: List[str] = []
+    for field in fields:
+        val = invoice_data.get(field)
+        if val is None or (isinstance(val, str) and not val.strip()):
+            remaining.append(field)
+    return remaining
+
+
+def _recheck_item_fields(
+    item: Dict[str, Any],
+    fields: List[str],
+) -> List[str]:
+    remaining: List[str] = []
+    desc = item.get("product_description")
+    qty = item.get("quantity")
+    inv_rate = item.get("invoice_rate")
+    master_rate = item.get("master_rate")
+    sku = item.get("sku")
+    unit = item.get("unit")
+
+    for field in fields:
+        if field in NON_REVIEW_REASON_FIELDS:
+            continue
+        if field == "product_description":
+            desc_missing = desc is None or (isinstance(desc, str) and not desc.strip())
+            master_missing = unit is None or sku is None or master_rate is None
+            if desc_missing or master_missing:
+                remaining.append("product_description")
+        elif field == "quantity":
+            if qty is None:
+                remaining.append("quantity")
+        elif field == "invoice_rate":
+            rate_mismatch = (
+                master_rate is None
+                or inv_rate is None
+                or abs(float(master_rate) - float(inv_rate)) > 1e-6
+            )
+            if inv_rate is None or rate_mismatch:
+                remaining.append("invoice_rate")
+        else:
+            val = item.get(field)
+            if val is None or (isinstance(val, str) and not val.strip()):
+                remaining.append(field)
+
+    return remaining
+
+
 def prompt_for_reviews(
     invoice_data: Dict[str, Any],
     master_lookup: Optional[Dict[str, Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
-    """
-    Loops through `review_reason` and prompts the user in terminal for any
-    flagged header (-1) or item (0, 1, ...) fields. After fixing an item
-    (especially `product_description`), updates `sku`, `master_rate`, and `unit`.
-    """
     master_lookup = {k.strip().lower(): v for k, v in (master_lookup or {}).items()}
     reasons = invoice_data.get("review_reason", [])
     items = invoice_data.get("items", [])
+    updated_reasons: List[List[Any]] = []
 
     for entry in reasons:
         if not isinstance(entry, (list, tuple)) or len(entry) < 2:
             continue
-        idx, fields = entry[0], entry[1]
+        idx, fields = entry[0], list(entry[1])
 
         if idx == -1:
             print("\n--- Header / Totals Needs Review ---")
@@ -488,12 +534,18 @@ def prompt_for_reviews(
                 ans = input(f"Enter {field} [current: {current!r}] (press Enter to keep): ")
                 invoice_data[field] = _cast_input(field, ans, current)
 
+            still_bad = _recheck_header_fields(invoice_data, fields)
+            if still_bad:
+                updated_reasons.append([-1, still_bad])
+
         elif isinstance(idx, int) and 0 <= idx < len(items):
             item = items[idx]
             print(f"\n--- Item #{idx + 1} (line_no={item.get('line_no')}) Needs Review ---")
             desc_changed = False
 
             for field in fields:
+                if field in NON_REVIEW_REASON_FIELDS:
+                    continue
                 current = item.get(field)
                 ans = input(f"Enter {field} [current: {current!r}] (press Enter to keep): ")
                 updated = _cast_input(field, ans, current)
@@ -502,10 +554,8 @@ def prompt_for_reviews(
                 if field == "product_description" and updated != current:
                     desc_changed = True
 
-            # Sync sku, master_rate, and unit from master_lookup after product_description fix
             _sync_item_from_master(item, master_lookup)
 
-            # If unit is still None after master lookup, allow quick manual entry
             if item.get("unit") is None and (desc_changed or "unit" in item):
                 unit_ans = input(
                     f"Enter unit for {item.get('product_description')!r} [current: None] (press Enter to skip): "
@@ -519,6 +569,12 @@ def prompt_for_reviews(
                 f"master_rate={item.get('master_rate')!r}"
             )
 
+            still_bad_item = _recheck_item_fields(item, fields)
+            if still_bad_item:
+                updated_reasons.append([idx, still_bad_item])
+
+    invoice_data["review_reason"] = updated_reasons
+    invoice_data["review_required"] = len(updated_reasons) > 0
     return invoice_data
 
 
