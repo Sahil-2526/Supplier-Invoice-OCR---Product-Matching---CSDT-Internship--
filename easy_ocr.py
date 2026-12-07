@@ -7,18 +7,13 @@ from PIL import Image
 
 def preprocess_for_ocr(img_rgb: np.ndarray) -> np.ndarray:
     h, w = img_rgb.shape[:2]
-    if w < 1600:
-        scale = 1600 / w
+    if w < 1800:
+        scale = 1800 / w
         img_rgb = cv2.resize(img_rgb, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
 
     gray = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2GRAY)
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-    enhanced = clahe.apply(gray)
-    denoised = cv2.fastNlMeansDenoising(enhanced, h=7)
-
-    kernel = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]])
-    sharpened = cv2.filter2D(denoised, -1, kernel)
-    return sharpened
+    clahe = cv2.createCLAHE(clipLimit=1.5, tileGridSize=(8, 8))
+    return clahe.apply(gray)
 
 
 def merge_ocr_boxes_to_lines(results, y_tol_ratio: float = 0.6):
@@ -56,7 +51,7 @@ def merge_ocr_boxes_to_lines(results, y_tol_ratio: float = 0.6):
     for row in rows:
         row.sort(key=lambda b: b["cx"])
         line_text = " ".join(b["text"] for b in row)
-        line_conf = min(b["conf"] for b in row)
+        line_conf = sum(b["conf"] for b in row) / len(row)
         merged_lines.append((line_text, line_conf))
 
     return merged_lines

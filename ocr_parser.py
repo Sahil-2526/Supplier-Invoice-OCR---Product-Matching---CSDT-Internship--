@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import easyocr
-from ocr import extract_lines_from_file
+from easy_ocr import extract_lines_from_file
 
 
 DATE_FORMATS = [
@@ -314,7 +314,7 @@ def parse_ocr_to_json(
     file_name: str,
     raw_lines: Iterable[Any],
     master_lookup: Optional[Dict[str, Dict[str, Any]]] = None,
-    confidence_threshold: float = 0.8,
+    confidence_threshold: float = 0.9,
 ) -> Dict[str, Any]:
     lines = normalize_ocr_lines(raw_lines)
     master_lookup = {k.strip().lower(): v for k, v in (master_lookup or {}).items()}
