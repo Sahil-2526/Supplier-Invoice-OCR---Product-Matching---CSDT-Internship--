@@ -96,6 +96,8 @@ UNIT_MAP = {
 
 NON_REVIEW_REASON_FIELDS = {"sku", "unit", "master_rate"}
 
+NUMERIC_FIELDS = {"subtotal", "discount", "gst", "grand_total", "quantity", "invoice_rate"}
+
 
 class OCRLine:
     def __init__(self, text: str, confidence: float = 1.0):
@@ -305,9 +307,11 @@ def load_master_lookup(csv_path: str) -> Dict[str, Dict[str, Any]]:
             if not name:
                 continue
             rate_raw = row.get("master_rate")
+            raw_unit = (row.get("unit") or "").strip()
             lookup[name] = {
                 "sku": (row.get("sku") or "").strip() or None,
                 "master_rate": float(rate_raw) if rate_raw not in (None, "") else None,
+                "unit": UNIT_MAP.get(raw_unit.lower(), raw_unit) if raw_unit else None,
             }
     return lookup
 
@@ -356,6 +360,8 @@ def parse_ocr_to_json(
         master_rate = matched.get("master_rate")
         item["sku"] = sku
         item["master_rate"] = master_rate
+        if item["unit"] is None and matched.get("unit") is not None:
+            item["unit"] = matched["unit"]
 
         confs = item.pop("_confidences")
         bad_item_fields: List[str] = []
@@ -400,10 +406,12 @@ def parse_ocr_to_json(
         "items": parsed_items,
     }
 
+
 def extract_invoice_json(
     file_path: str,
     reader: Optional[easyocr.Reader] = None,
     master_csv_path: str = "data/product_master.csv",
+    confidence_threshold: float = 0.8,
 ) -> Dict[str, Any]:
     row_lines = extract_lines_from_file(file_path, reader=reader)
     master_lookup = load_master_lookup(master_csv_path)
@@ -412,10 +420,117 @@ def extract_invoice_json(
         file_name=os.path.basename(file_path),
         raw_lines=row_lines,
         master_lookup=master_lookup,
+        confidence_threshold=confidence_threshold,
     )
+
+
+def _cast_input(field: str, raw_val: str, current_val: Any) -> Any:
+    raw_val = raw_val.strip()
+    if raw_val == "":
+        return current_val
+    if field in NUMERIC_FIELDS:
+        cleaned = (
+            raw_val.replace(",", "")
+            .replace("₹", "")
+            .replace("Rs.", "")
+            .replace("INR", "")
+            .strip()
+        )
+        try:
+            return float(cleaned)
+        except ValueError:
+            return current_val
+    return raw_val
+
+
+def _sync_item_from_master(
+    item: Dict[str, Any],
+    master_lookup: Dict[str, Dict[str, Any]],
+) -> None:
+    desc = str(item.get("product_description") or "").strip().lower()
+    if not desc:
+        return
+
+    matched = master_lookup.get(desc)
+    if not matched:
+        return
+
+    if matched.get("sku") is not None:
+        item["sku"] = matched["sku"]
+    if matched.get("master_rate") is not None:
+        item["master_rate"] = matched["master_rate"]
+    if matched.get("unit") is not None:
+        item["unit"] = matched["unit"]
+
+
+def prompt_for_reviews(
+    invoice_data: Dict[str, Any],
+    master_lookup: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """
+    Loops through `review_reason` and prompts the user in terminal for any
+    flagged header (-1) or item (0, 1, ...) fields. After fixing an item
+    (especially `product_description`), updates `sku`, `master_rate`, and `unit`.
+    """
+    master_lookup = {k.strip().lower(): v for k, v in (master_lookup or {}).items()}
+    reasons = invoice_data.get("review_reason", [])
+    items = invoice_data.get("items", [])
+
+    for entry in reasons:
+        if not isinstance(entry, (list, tuple)) or len(entry) < 2:
+            continue
+        idx, fields = entry[0], entry[1]
+
+        if idx == -1:
+            print("\n--- Header / Totals Needs Review ---")
+            for field in fields:
+                current = invoice_data.get(field)
+                ans = input(f"Enter {field} [current: {current!r}] (press Enter to keep): ")
+                invoice_data[field] = _cast_input(field, ans, current)
+
+        elif isinstance(idx, int) and 0 <= idx < len(items):
+            item = items[idx]
+            print(f"\n--- Item #{idx + 1} (line_no={item.get('line_no')}) Needs Review ---")
+            desc_changed = False
+
+            for field in fields:
+                current = item.get(field)
+                ans = input(f"Enter {field} [current: {current!r}] (press Enter to keep): ")
+                updated = _cast_input(field, ans, current)
+                item[field] = updated
+
+                if field == "product_description" and updated != current:
+                    desc_changed = True
+
+            # Sync sku, master_rate, and unit from master_lookup after product_description fix
+            _sync_item_from_master(item, master_lookup)
+
+            # If unit is still None after master lookup, allow quick manual entry
+            if item.get("unit") is None and (desc_changed or "unit" in item):
+                unit_ans = input(
+                    f"Enter unit for {item.get('product_description')!r} [current: None] (press Enter to skip): "
+                ).strip()
+                if unit_ans:
+                    item["unit"] = UNIT_MAP.get(unit_ans.lower(), unit_ans)
+
+            print(
+                f"Updated -> desc={item.get('product_description')!r}, "
+                f"unit={item.get('unit')!r}, sku={item.get('sku')!r}, "
+                f"master_rate={item.get('master_rate')!r}"
+            )
+
+    return invoice_data
 
 
 if __name__ == "__main__":
     invoice_path = "data/invoices/photos/invoice_4.jpeg"
-    result_json = extract_invoice_json(invoice_path)
+    master_csv_path = "data/product_master.csv"
+
+    result_json = extract_invoice_json(invoice_path, master_csv_path=master_csv_path)
+
+    if result_json["review_required"]:
+        master_lookup = load_master_lookup(master_csv_path)
+        result_json = prompt_for_reviews(result_json, master_lookup=master_lookup)
+
+    print("\n--- Final JSON ---")
     print(json.dumps(result_json, indent=2))
