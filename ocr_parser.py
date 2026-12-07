@@ -94,6 +94,8 @@ UNIT_MAP = {
     "m": "m",
 }
 
+NON_REVIEW_REASON_FIELDS = {"sku", "unit", "master_rate"}
+
 
 class OCRLine:
     def __init__(self, text: str, confidence: float = 1.0):
@@ -314,7 +316,7 @@ def parse_ocr_to_json(
     file_name: str,
     raw_lines: Iterable[Any],
     master_lookup: Optional[Dict[str, Dict[str, Any]]] = None,
-    confidence_threshold: float = 0.9,
+    confidence_threshold: float = 0.8,
 ) -> Dict[str, Any]:
     lines = normalize_ocr_lines(raw_lines)
     master_lookup = {k.strip().lower(): v for k, v in (master_lookup or {}).items()}
@@ -338,7 +340,8 @@ def parse_ocr_to_json(
     bad_header: List[str] = []
     for field, (val, conf) in header_fields.items():
         if val is None or conf is None or conf < confidence_threshold:
-            bad_header.append(field)
+            if field not in NON_REVIEW_REASON_FIELDS:
+                bad_header.append(field)
     if bad_header:
         review_reason.append([-1, bad_header])
 
@@ -360,10 +363,13 @@ def parse_ocr_to_json(
         for f_name in ("product_description", "quantity", "unit", "invoice_rate"):
             f_conf = confs.get(f_name)
             if item.get(f_name) is None or f_conf is None or f_conf < confidence_threshold:
-                bad_item_fields.append(f_name)
+                if f_name not in NON_REVIEW_REASON_FIELDS and f_name not in bad_item_fields:
+                    bad_item_fields.append(f_name)
 
-        if sku is None and "sku" not in bad_item_fields:
-            bad_item_fields.append("sku")
+        # If unit, sku, or master_rate is missing/null, flag product_description as wrong
+        if item.get("unit") is None or sku is None or master_rate is None:
+            if "product_description" not in bad_item_fields:
+                bad_item_fields.append("product_description")
 
         inv_rate = item["invoice_rate"]
         rate_mismatch = (
@@ -374,6 +380,7 @@ def parse_ocr_to_json(
         if rate_mismatch and "invoice_rate" not in bad_item_fields:
             bad_item_fields.append("invoice_rate")
 
+        bad_item_fields = [f for f in bad_item_fields if f not in NON_REVIEW_REASON_FIELDS]
         if bad_item_fields:
             review_reason.append([len(parsed_items), bad_item_fields])
 
