@@ -577,9 +577,22 @@ def prompt_for_reviews(
     invoice_data["review_required"] = len(updated_reasons) > 0
     return invoice_data
 
+def save_result_json(result_json: Dict[str, Any], output_dir: str = "outputs", file_name: Optional[str] = None,) -> str:
+    target_dir = (output_dir or "").strip() or "."
+    os.makedirs(target_dir, exist_ok=True)
+
+    base_name = file_name or result_json.get("file_name") or "invoice_result.json"
+    stem, ext = os.path.splitext(base_name)
+    out_name = f"{stem}.json" if ext.lower() != ".json" else base_name
+    out_path = os.path.join(target_dir, out_name)
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(result_json, f, indent=2, ensure_ascii=False, default=str)
+
+    return out_path
 
 if __name__ == "__main__":
-    invoice_path = "data/invoices/photos/invoice_4.jpeg"
+    invoice_path = "data/invoices/dev/invoice_2.pdf"
     master_csv_path = "data/product_master.csv"
 
     result_json = extract_invoice_json(invoice_path, master_csv_path=master_csv_path)
@@ -588,5 +601,7 @@ if __name__ == "__main__":
         master_lookup = load_master_lookup(master_csv_path)
         result_json = prompt_for_reviews(result_json, master_lookup=master_lookup)
 
+    saved_path = save_result_json(result_json, output_dir="", full_name = "invoice.json")
+    print(f"Saved JSON to: {saved_path}")
     print("\n--- Final JSON ---")
     print(json.dumps(result_json, indent=2))

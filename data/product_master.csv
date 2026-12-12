@@ -1,8 +1,8 @@
 sku,name,brand,pack_size,unit,master_rate
-AP-ULT-1L,Apex Ultima Ext Emulsion 1 Ltr,Asian Paints,1L,L,620.0
-AP-ULT-10L,Apex Ultima Ext Emulsion 10 Ltr,Asian Paints,10L,L,5450.0
-JSW-TMT-12MM,JSW Neosteel 550D TMT 12mm,JSW Steel,12mm,kg,68.5
-UT-OPC-50KG,UltraTech OPC 53 Cement 50kg,UltraTech,50kg,kg,410.0
+AP-ULT-1L,Apex Ultima Ext Emulsion 1L,Asian Paints,1L,L,620.0
+AP-ULT-10L,Apex Ultima Exterior Emulsion 10L,Asian Paints,10L,L,5450.0
+JSW-TMT-12MM-KG,Neosteel 550D TMT Bar 12mm,JSW Steel,12mm,kg,67.0
+UT-OPC-53-50KG,OPC 53 Grade Cement 50kg,UltraTech,50kg,kg,405.0
 BOS-SCR-500,Drywall Gypsum Screws 35mm Box,Bosch,35mm,pcs,340.0
 AST-PVC-1IN,CPVC SDR-11 Pipe 1 Inch (3m),Astral,1 Inch,pcs,480.0
 AST-ELB-1IN,CPVC Elbow 90 Deg 1 Inch,Astral,1 Inch,pcs,45.0
@@ -14,3 +14,4 @@ ACC-SUR-50KG,Suraksha Power Cement 50kg,ACC,50kg,kg,390.0
 BOS-DRL-6MM,Masonry Hammer Drill Bit 6mm,Bosch,6mm,pcs,145.0
 TAT-TMT-16MM,Tiscon 550SD TMT Bar 16mm,Tata Tiscon,16mm,pcs,1620.0
 NR-PRM-4L,Excel Exterior Primer 4L,Nerolac,4L,L,940.0
+GN-GIW-COIL,GI Binding Wire Coil,Generic,1 Coil,pcs,88.0
