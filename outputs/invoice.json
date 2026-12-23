@@ -1,0 +1,41 @@
+{
+  "file_name": "invoice_2.pdf",
+  "supplier_name": "PATNA BUILDING MATERIALS SUPPLIER",
+  "invoice_number": "PUR-004011",
+  "invoice_date": "2026-10-29",
+  "subtotal": 16596.5,
+  "discount": 0.0,
+  "gst": 2987.37,
+  "grand_total": 19583.87,
+  "review_required": false,
+  "review_reason": [],
+  "items": [
+    {
+      "line_no": 1,
+      "product_description": "Neosteel 550D TMT Bar 12mm",
+      "quantity": 125.5,
+      "unit": "kg",
+      "invoice_rate": 67.0,
+      "sku": "JSW-TMT-12MM-KG",
+      "master_rate": 67.0
+    },
+    {
+      "line_no": 2,
+      "product_description": "OPC 53 Grade Cement 50kg",
+      "quantity": 20.0,
+      "unit": "kg",
+      "invoice_rate": 405.0,
+      "sku": "UT-OPC-53-50KG",
+      "master_rate": 405.0
+    },
+    {
+      "line_no": 3,
+      "product_description": "GI Binding Wire Coil",
+      "quantity": 88.0,
+      "unit": "pcs",
+      "invoice_rate": 88.0,
+      "sku": "GN-GIW-COIL",
+      "master_rate": 88.0
+    }
+  ]
+}
