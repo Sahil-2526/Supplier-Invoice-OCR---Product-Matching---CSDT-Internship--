@@ -1,0 +1,189 @@
+{
+  "file_name": "invoice_2.pdf",
+  "supplier_name": "PATNA BUILDING MATERIALS SUPPLIER",
+  "invoice_number": "PUR-004011",
+  "invoice_date": "2026-10-29",
+  "subtotal": 16596.5,
+  "discount": 0.0,
+  "gst": 2987.37,
+  "grand_total": 19583.87,
+  "review_required": false,
+  "review_reason": [],
+  "items": [
+    {
+      "line_no": 1,
+      "product_description": "Neosteel 550D TMT Bar 12mm kg",
+      "quantity": 125.5,
+      "unit": "kg",
+      "invoice_rate": 67.0,
+      "sku": "JSW-TMT-12MM-KG",
+      "master_rate": 67.0,
+      "match_meta": {
+        "method": "attribute_aware",
+        "sku": "JSW-TMT-12MM-KG",
+        "name": "Neosteel 550D TMT Bar 12mm",
+        "master_rate": 67.0,
+        "unit": "kg",
+        "score": 0.9532,
+        "status": "matched",
+        "review_reason": null,
+        "extracted_brand": null,
+        "extracted_pack_size": [
+          12.0,
+          "mm"
+        ],
+        "candidates": [
+          {
+            "sku": "JSW-TMT-12MM-KG",
+            "name": "Neosteel 550D TMT Bar 12mm",
+            "master_rate": 67.0,
+            "unit": "kg",
+            "score": 0.9532,
+            "bonuses": [
+              "pack_size_match"
+            ],
+            "penalties": [
+              "unit_mismatch"
+            ]
+          },
+          {
+            "sku": "TAT-TMT-16MM",
+            "name": "Tiscon 550SD TMT Bar 16mm",
+            "master_rate": 1620.0,
+            "unit": "pcs",
+            "score": 0.0755,
+            "bonuses": [],
+            "penalties": [
+              "pack_size_mismatch",
+              "unit_mismatch"
+            ]
+          },
+          {
+            "sku": "AP-ULT-1L",
+            "name": "Apex Ultima Ext Emulsion 1L",
+            "master_rate": 620.0,
+            "unit": "L",
+            "score": 0.0,
+            "bonuses": [],
+            "penalties": [
+              "pack_unit_mismatch",
+              "unit_mismatch"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "line_no": 2,
+      "product_description": "OPC 53 Grade Cement 50kg kg",
+      "quantity": 20.0,
+      "unit": "kg",
+      "invoice_rate": 405.0,
+      "sku": "UT-OPC-53-50KG",
+      "master_rate": 405.0,
+      "match_meta": {
+        "method": "attribute_aware",
+        "sku": "UT-OPC-53-50KG",
+        "name": "OPC 53 Grade Cement 50kg",
+        "master_rate": 405.0,
+        "unit": "kg",
+        "score": 1.0,
+        "status": "matched",
+        "review_reason": null,
+        "extracted_brand": null,
+        "extracted_pack_size": [
+          50.0,
+          "kg"
+        ],
+        "candidates": [
+          {
+            "sku": "UT-OPC-53-50KG",
+            "name": "OPC 53 Grade Cement 50kg",
+            "master_rate": 405.0,
+            "unit": "kg",
+            "score": 1.0,
+            "bonuses": [
+              "pack_size_match",
+              "unit_match"
+            ],
+            "penalties": []
+          },
+          {
+            "sku": "ACC-SUR-50KG",
+            "name": "Suraksha Power Cement 50kg",
+            "master_rate": 390.0,
+            "unit": "kg",
+            "score": 0.7248,
+            "bonuses": [
+              "pack_size_match",
+              "unit_match"
+            ],
+            "penalties": []
+          },
+          {
+            "sku": "UT-PPC-50KG",
+            "name": "PPC Weather Plus Cement 50kg",
+            "master_rate": 395.0,
+            "unit": "kg",
+            "score": 0.7177,
+            "bonuses": [
+              "pack_size_match",
+              "unit_match"
+            ],
+            "penalties": []
+          }
+        ]
+      }
+    },
+    {
+      "line_no": 3,
+      "product_description": "GI Binding Wire Coil pCS",
+      "quantity": 88.0,
+      "unit": "pcs",
+      "invoice_rate": 88.0,
+      "sku": "GN-GIW-COIL",
+      "master_rate": 88.0,
+      "match_meta": {
+        "method": "attribute_aware",
+        "sku": "GN-GIW-COIL",
+        "name": "GI Binding Wire Coil",
+        "master_rate": 88.0,
+        "unit": "pcs",
+        "score": 0.8709,
+        "status": "matched",
+        "review_reason": null,
+        "extracted_brand": null,
+        "extracted_pack_size": null,
+        "candidates": [
+          {
+            "sku": "GN-GIW-COIL",
+            "name": "GI Binding Wire Coil",
+            "master_rate": 88.0,
+            "unit": "pcs",
+            "score": 0.8709,
+            "bonuses": [],
+            "penalties": []
+          },
+          {
+            "sku": "PID-FIX-5L",
+            "name": "Dr. Fixit Pidiproof LW+ 5L",
+            "master_rate": 780.0,
+            "unit": "L",
+            "score": 0.2388,
+            "bonuses": [],
+            "penalties": []
+          },
+          {
+            "sku": "AP-ULT-1L",
+            "name": "Apex Ultima Ext Emulsion 1L",
+            "master_rate": 620.0,
+            "unit": "L",
+            "score": 0.175,
+            "bonuses": [],
+            "penalties": []
+          }
+        ]
+      }
+    }
+  ]
+}
