@@ -7,8 +7,17 @@
   "discount": 0.0,
   "gst": 2987.37,
   "grand_total": 19583.87,
-  "review_required": false,
-  "review_reason": [],
+  "review_required": true,
+  "review_reason": [
+    [
+      -1,
+      [
+        "supplier_name",
+        "invoice_number",
+        "gst"
+      ]
+    ]
+  ],
   "items": [
     {
       "line_no": 1,
@@ -24,7 +33,7 @@
         "name": "Neosteel 550D TMT Bar 12mm",
         "master_rate": 67.0,
         "unit": "kg",
-        "score": 0.9532,
+        "score": 1.0,
         "status": "matched",
         "review_reason": null,
         "extracted_brand": null,
@@ -38,37 +47,31 @@
             "name": "Neosteel 550D TMT Bar 12mm",
             "master_rate": 67.0,
             "unit": "kg",
-            "score": 0.9532,
+            "score": 1.0,
             "bonuses": [
               "pack_size_match"
             ],
-            "penalties": [
-              "unit_mismatch"
-            ]
+            "penalties": []
           },
           {
             "sku": "TAT-TMT-16MM",
             "name": "Tiscon 550SD TMT Bar 16mm",
             "master_rate": 1620.0,
             "unit": "pcs",
-            "score": 0.0755,
+            "score": 0.2255,
             "bonuses": [],
             "penalties": [
-              "pack_size_mismatch",
-              "unit_mismatch"
+              "pack_size_mismatch"
             ]
           },
           {
-            "sku": "AP-ULT-1L",
-            "name": "Apex Ultima Ext Emulsion 1L",
-            "master_rate": 620.0,
-            "unit": "L",
-            "score": 0.0,
+            "sku": "GN-GIW-COIL",
+            "name": "GI Binding Wire Coil",
+            "master_rate": 88.0,
+            "unit": "pcs",
+            "score": 0.102,
             "bonuses": [],
-            "penalties": [
-              "pack_unit_mismatch",
-              "unit_mismatch"
-            ]
+            "penalties": []
           }
         ]
       }
